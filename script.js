@@ -129,6 +129,20 @@ if (searchWhere && searchSuggestions) {
         searchWhere.value = dest;
         searchSuggestions.classList.remove("show");
         searchWhere.focus();
+        if (activeSearchTab === "hotels") {
+          const hotelDest = document.getElementById("hotel-destination");
+          if (hotelDest) {
+            hotelDest.value = "";
+            hotelDest.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          const hotelQuery = document.getElementById("hotel-query");
+          if (hotelQuery) {
+            hotelQuery.value = dest;
+            hotelQuery.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          document.getElementById("hotels")?.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
         const allFilterBtn = document.querySelector('.filter-btn[data-filter="all"]');
         if (allFilterBtn && !allFilterBtn.classList.contains("active")) {
           allFilterBtn.click();
@@ -202,7 +216,27 @@ function handleSearch(e) {
     return;
   }
   if (activeSearchTab === "hotels") {
-    showToast("Hotel search and booking are not connected yet. Use the trip planner for estimated stay costs.");
+    const dateStr = when ? new Date(when).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "any date";
+    const hotelDest = document.getElementById("hotel-destination");
+    if (hotelDest) {
+      hotelDest.value = "";
+    }
+    const allTierBtn = document.querySelector('#hotel-filter-bar [data-hotel-tier="all"]');
+    if (allTierBtn && !allTierBtn.classList.contains("active")) {
+      allTierBtn.click();
+    }
+    const hotelQuery = document.getElementById("hotel-query");
+    if (hotelQuery) {
+      hotelQuery.value = where;
+      hotelQuery.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    document.getElementById("hotels")?.scrollIntoView({ behavior: "smooth" });
+    const matchCount = (window.ODISHA_HOTELS || []).filter(h =>
+      [h.name, h.area, h.destinationName, h.district, h.nearestStation, h.nearestAirport, h.description]
+        .join(" ").toLowerCase().includes(where.toLowerCase())).length;
+    showToast(matchCount
+      ? `Showing ${matchCount} stay(s) for "${where}" · ${travellers} traveller(s) · ${dateStr}`
+      : `No stays directly matched "${where}" — try a city or district name.`);
     return;
   }
   if (activeSearchTab === "experiences") {
@@ -423,6 +457,26 @@ function openDestinationDetails(id) {
     </dl>
     <h3>Top attractions</h3><ul>${destination.attractions.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>
     <h3>Try locally</h3><p>${destination.localFood.map(escapeHTML).join(" · ")}</p>
+    ${(() => {
+      const stays = (window.ODISHA_HOTELS || []).filter(hotel => hotel.destinationId === destination.id);
+      if (!stays.length) return "";
+      return `<h3>Hotels &amp; stays nearby</h3>
+        <div class="modal-stays-list">
+          ${stays.map(hotel => `
+            <div class="modal-stay-item">
+              <div class="modal-stay-top">
+                <strong>${escapeHTML(hotel.name)}</strong>
+                <span class="modal-stay-tier">${escapeHTML(hotel.tierLabel)} · ${escapeHTML(hotel.pricePerNight)}</span>
+              </div>
+              <p class="modal-stay-transit">
+                <span><i data-lucide="train-front" aria-hidden="true"></i> ${escapeHTML(hotel.nearestStation)}</span>
+                <span><i data-lucide="plane" aria-hidden="true"></i> ${escapeHTML(hotel.nearestAirport)}</span>
+              </p>
+              <a class="modal-stay-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hotel.mapQuery)}" target="_blank" rel="noopener noreferrer">Open in Google Maps &rarr;</a>
+            </div>
+          `).join("")}
+        </div>`;
+    })()}
     <div class="modal-actions">
       <a class="btn btn-outline-dark" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${destination.name}, Odisha`)}" target="_blank" rel="noopener noreferrer">Open map</a>
       <button class="btn btn-primary" type="button" data-add-to-trip="${escapeHTML(destination.id)}">Add to my trip</button>

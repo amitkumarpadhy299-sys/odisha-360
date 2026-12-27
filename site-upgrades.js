@@ -155,4 +155,139 @@
     assistanceInput?.focus({ preventScroll: true });
   });
   renderPage();
+
+  // Hotels & stays discovery across all 48 Odisha destinations.
+  const hotels = window.ODISHA_HOTELS || [];
+  const hotelsGrid = document.getElementById("hotels-grid");
+  const hotelQueryInput = document.getElementById("hotel-query");
+  const hotelDestinationSelect = document.getElementById("hotel-destination");
+  const hotelCount = document.getElementById("hotel-count");
+  const moreHotelsButton = document.getElementById("load-more-hotels");
+  const hotelTierButtons = [...document.querySelectorAll(".hotel-filter-btn")];
+  let hotelPage = 1;
+  const hotelsPerPage = 12;
+  let activeHotelTier = "all";
+
+  if (hotelDestinationSelect && places.length) {
+    [...places].sort((a, b) => a.name.localeCompare(b.name)).forEach(place => {
+      hotelDestinationSelect.add(new Option(`${place.name} (${place.district})`, place.id));
+    });
+  }
+
+  function renderHotels() {
+    if (!hotelsGrid) return;
+    const query = (hotelQueryInput?.value || "").trim().toLowerCase();
+    const selectedDest = hotelDestinationSelect?.value || "";
+    const matches = hotels.filter(hotel => {
+      const matchesTier = activeHotelTier === "all" || hotel.tier === activeHotelTier;
+      const matchesDest = !selectedDest || hotel.destinationId === selectedDest;
+      const text = [
+        hotel.name, hotel.area, hotel.destinationName, hotel.district,
+        hotel.tierLabel, hotel.nearestStation, hotel.nearestAirport,
+        hotel.description, ...(hotel.amenities || [])
+      ].join(" ").toLowerCase();
+      return matchesTier && matchesDest && (!query || text.includes(query));
+    });
+
+    const visible = matches.slice(0, hotelPage * hotelsPerPage);
+    hotelsGrid.replaceChildren();
+
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "hotels-empty";
+      empty.innerHTML = `<p>No stays matched your current search or filter.</p><button type="button" class="btn btn-outline-dark" id="reset-hotel-filters">Show all stays</button>`;
+      hotelsGrid.appendChild(empty);
+      empty.querySelector("#reset-hotel-filters")?.addEventListener("click", () => {
+        if (hotelQueryInput) hotelQueryInput.value = "";
+        if (hotelDestinationSelect) hotelDestinationSelect.value = "";
+        activeHotelTier = "all";
+        hotelTierButtons.forEach(btn => {
+          const active = btn.dataset.hotelTier === "all";
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+        hotelPage = 1;
+        renderHotels();
+      });
+    } else {
+      visible.forEach(hotel => {
+        const card = document.createElement("article");
+        card.className = "hotel-card";
+        card.dataset.hotelId = hotel.id;
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hotel.mapQuery)}`;
+        card.innerHTML = `
+          <div class="hotel-card-top">
+            <span class="hotel-tier-badge hotel-tier-${escape(hotel.tier)}">${escape(hotel.tierLabel)}</span>
+            <span class="hotel-price">${escape(hotel.pricePerNight)}</span>
+          </div>
+          <p class="hotel-location"><i data-lucide="map-pin" aria-hidden="true"></i>${escape(hotel.destinationName)} · ${escape(hotel.district)} district</p>
+          <h3 class="hotel-card-title">${escape(hotel.name)}</h3>
+          <p class="hotel-area">${escape(hotel.area)}</p>
+          <p class="hotel-desc">${escape(hotel.description)}</p>
+          <div class="hotel-transit">
+            <p><i data-lucide="train-front" aria-hidden="true"></i><span><strong>Railway Station:</strong> ${escape(hotel.nearestStation)}</span></p>
+            <p><i data-lucide="plane" aria-hidden="true"></i><span><strong>Airport:</strong> ${escape(hotel.nearestAirport)}</span></p>
+          </div>
+          <div class="hotel-amenities">${(hotel.amenities || []).map(a => `<span>${escape(a)}</span>`).join("")}</div>
+          <div class="hotel-card-actions">
+            <a class="btn btn-outline-dark hotel-map-btn" href="${escape(mapUrl)}" target="_blank" rel="noopener noreferrer">
+              <i data-lucide="map" aria-hidden="true"></i>Google Maps
+            </a>
+            <button type="button" class="btn btn-primary hotel-plan-btn" data-hotel-plan="${escape(hotel.destinationId)}" data-hotel-tier="${escape(hotel.tier)}">
+              Plan stay
+            </button>
+          </div>`;
+        hotelsGrid.appendChild(card);
+      });
+    }
+
+    if (hotelCount) {
+      hotelCount.textContent = `${visible.length} of ${matches.length} matching stays · ${hotels.length} stays across ${places.length} places`;
+    }
+    if (moreHotelsButton) {
+      moreHotelsButton.hidden = visible.length >= matches.length;
+    }
+    window.lucide?.createIcons?.();
+  }
+
+  window.renderHotels = renderHotels;
+  hotelTierButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      activeHotelTier = button.dataset.hotelTier || "all";
+      hotelTierButtons.forEach(btn => {
+        const selected = btn === button;
+        btn.classList.toggle("active", selected);
+        btn.setAttribute("aria-pressed", String(selected));
+      });
+      hotelPage = 1;
+      renderHotels();
+    });
+  });
+  hotelQueryInput?.addEventListener("input", () => { hotelPage = 1; renderHotels(); });
+  hotelDestinationSelect?.addEventListener("change", () => { hotelPage = 1; renderHotels(); });
+  moreHotelsButton?.addEventListener("click", () => { hotelPage += 1; renderHotels(); });
+
+  hotelsGrid?.addEventListener("click", event => {
+    const planBtn = event.target.closest("[data-hotel-plan]");
+    if (!planBtn) return;
+    const destId = planBtn.dataset.hotelPlan;
+    const tier = planBtn.dataset.hotelTier;
+    const dest = places.find(item => item.id === destId);
+    if (preferenceSelect) {
+      [...preferenceSelect.options].forEach(option => {
+        if (option.value === destId) option.selected = true;
+      });
+    }
+    const startInput = document.getElementById("trip-start");
+    if (startInput && !startInput.value && dest) {
+      startInput.value = dest.district.split(",")[0];
+    }
+    const budgetSelect = document.getElementById("trip-budget");
+    if (budgetSelect && ["budget", "mid", "luxury"].includes(tier)) {
+      budgetSelect.value = tier;
+    }
+    document.getElementById("trip-planner")?.scrollIntoView({ behavior: "smooth" });
+  });
+
+  renderHotels();
 })();

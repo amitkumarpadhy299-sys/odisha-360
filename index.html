@@ -30,6 +30,7 @@
       <ul class="nav-links" id="nav-links">
         <li><a href="#home" class="nav-link active" id="nav-home">Home</a></li>
         <li><a href="#destinations" class="nav-link" id="nav-explore">Explore</a></li>
+        <li><a href="#hotels" class="nav-link" id="nav-hotels">Hotels</a></li>
         <li><a href="#trip-planner" class="nav-link" id="nav-trip">Trip Planner</a></li>
         <li><a href="#culture" class="nav-link" id="nav-culture">Culture</a></li>
         <li><a href="#about" class="nav-link" id="nav-about">About</a></li>
@@ -52,6 +53,7 @@
       <ul class="mobile-nav-links">
         <li><a href="#home" class="mobile-nav-link" id="m-nav-home">Home</a></li>
         <li><a href="#destinations" class="mobile-nav-link" id="m-nav-explore">Explore</a></li>
+        <li><a href="#hotels" class="mobile-nav-link" id="m-nav-hotels">Hotels</a></li>
         <li><a href="#trip-planner" class="mobile-nav-link" id="m-nav-trip">Trip Planner</a></li>
         <li><a href="#culture" class="mobile-nav-link" id="m-nav-culture">Culture</a></li>
         <li><a href="#about" class="mobile-nav-link" id="m-nav-about">About</a></li>
@@ -184,6 +186,34 @@
       <div class="destinations-grid" id="destinations-grid"></div>
       <div class="view-all-wrap">
         <button type="button" class="btn btn-outline-dark" id="load-more-destinations">Load more destinations</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOTELS & STAYS SECTION -->
+  <section class="hotels-section" id="hotels">
+    <div class="container">
+      <div class="section-header" id="hotels-header">
+        <div class="section-tag">Stays Across Odisha</div>
+        <h2 class="section-title">Hotels &amp; Stays</h2>
+        <p class="section-subtitle">Explore stays across all 48 destinations — with nearest railway station &amp; airport distances and direct Google Maps links</p>
+      </div>
+      <div class="filter-bar" id="hotel-filter-bar">
+        <button class="hotel-filter-btn filter-btn active" type="button" data-hotel-tier="all" aria-pressed="true">All Stays</button>
+        <button class="hotel-filter-btn filter-btn" type="button" data-hotel-tier="budget" aria-pressed="false">Budget Friendly</button>
+        <button class="hotel-filter-btn filter-btn" type="button" data-hotel-tier="mid" aria-pressed="false">Mid Range</button>
+        <button class="hotel-filter-btn filter-btn" type="button" data-hotel-tier="luxury" aria-pressed="false">Premium</button>
+      </div>
+      <div class="destination-search hotel-search-bar">
+        <label for="hotel-query">Find a hotel or stay</label>
+        <input id="hotel-query" type="search" placeholder="Search by place (e.g. Bhubaneswar, Cuttack, Puri), station, or hotel name" autocomplete="off" />
+        <label for="hotel-destination">Destination</label>
+        <select id="hotel-destination" aria-label="Filter hotels by destination"><option value="">All destinations</option></select>
+        <p id="hotel-count" aria-live="polite"></p>
+      </div>
+      <div class="hotels-grid" id="hotels-grid"></div>
+      <div class="view-all-wrap">
+        <button type="button" class="btn btn-outline-dark" id="load-more-hotels">Load more stays</button>
       </div>
     </div>
   </section>
@@ -442,7 +472,7 @@
           </div>
         </div>
         <div class="footer-col" id="footer-explore-col"><h4 class="footer-col-title">Explore</h4><ul class="footer-links"><li><a href="#destinations" class="footer-link" id="fl-destinations">Destinations</a></li><li><a href="#destinations" class="footer-link" id="fl-heritage">Heritage Sites</a></li><li><a href="#destinations" class="footer-link" id="fl-beaches">Beaches</a></li><li><a href="#destinations" class="footer-link" id="fl-wildlife">Wildlife Parks</a></li><li><a href="#culture" class="footer-link" id="fl-tribal">Tribal Tourism</a></li></ul></div>
-        <div class="footer-col" id="footer-plan-col"><h4 class="footer-col-title">Plan</h4><ul class="footer-links"><li><a href="#trip-planner" class="footer-link" id="fl-planner">Trip Planner</a></li><li><a href="#trip-planner" class="footer-link" id="fl-itineraries">Itineraries</a></li><li><a href="#trip-planner" class="footer-link" id="fl-hotels">Hotels</a></li><li><a href="#trip-planner" class="footer-link" id="fl-transport">Transport</a></li><li><a href="#about" class="footer-link" id="fl-guide">Travel Guide</a></li></ul></div>
+        <div class="footer-col" id="footer-plan-col"><h4 class="footer-col-title">Plan</h4><ul class="footer-links"><li><a href="#trip-planner" class="footer-link" id="fl-planner">Trip Planner</a></li><li><a href="#trip-planner" class="footer-link" id="fl-itineraries">Itineraries</a></li><li><a href="#hotels" class="footer-link" id="fl-hotels">Hotels</a></li><li><a href="#trip-planner" class="footer-link" id="fl-transport">Transport</a></li><li><a href="#about" class="footer-link" id="fl-guide">Travel Guide</a></li></ul></div>
         <div class="footer-col" id="footer-info-col"><h4 class="footer-col-title">Information</h4><ul class="footer-links"><li><a href="#about" class="footer-link" id="fl-about">About Us</a></li><li><a href="#about" class="footer-link" id="fl-blog">Blog</a></li><li><a href="#about" class="footer-link" id="fl-faq">FAQ</a></li><li><a href="#contact" class="footer-link" id="fl-contact">Contact</a></li><li><a href="#about" class="footer-link" id="fl-privacy">Privacy Policy</a></li></ul></div>
       </div>
       <div class="footer-bottom" id="footer-bottom">
@@ -464,6 +494,7 @@
     <div id="modal-content"></div>
   </dialog>
   <script src="destinations.js"></script>
+  <script src="hotels.js"></script>
   <script id="lucide-script" src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" async></script>
   <script src="supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
