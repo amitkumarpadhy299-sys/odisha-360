@@ -216,6 +216,9 @@
         card.dataset.hotelId = hotel.id;
         const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hotel.mapQuery)}`;
         card.innerHTML = `
+          <div class="hotel-card-img-wrap">
+            <img class="hotel-card-img" src="${escape(hotel.image || "assets/images/odisha-placeholder.svg")}" alt="${escape(hotel.name)} near ${escape(hotel.destinationName)}" loading="lazy" />
+          </div>
           <div class="hotel-card-top">
             <span class="hotel-tier-badge hotel-tier-${escape(hotel.tier)}">${escape(hotel.tierLabel)}</span>
             <span class="hotel-price">${escape(hotel.pricePerNight)}</span>

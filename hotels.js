@@ -380,6 +380,7 @@
         nearestAirport: item.airport || transit.airport,
         amenities: item.amenities,
         description: item.description,
+        image: `assets/images/destinations/${dest.id}.jpg`,
         mapQuery: `${item.name}, ${item.area}, Odisha`
       }));
     }
@@ -403,6 +404,7 @@
         nearestAirport: transit.airport,
         amenities: ["AC Rooms", "Local Dining", "Travel Desk", "Parking"],
         description: `Mid-range stay serving visitors exploring ${dest.name} and nearby ${cityHub} attractions.`,
+        image: `assets/images/destinations/${dest.id}.jpg`,
         mapQuery: `Hotels near ${dest.name}, ${cityHub}, Odisha`
       },
       {
@@ -419,6 +421,7 @@
         nearestAirport: transit.airport,
         amenities: ["Budget Rooms", "Family Friendly", "Roadside Access"],
         description: `Affordable accommodation option near ${dest.name} with straightforward road connectivity to ${cityHub}.`,
+        image: `assets/images/destinations/${dest.id}.jpg`,
         mapQuery: `Budget hotels near ${dest.name}, ${cityHub}, Odisha`
       }
     ];
