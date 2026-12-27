@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#174C35" />
-  <meta name="description" content="Sign in to Odisha 360 securely with your Google account." />
+  <meta name="description" content="Sign in to Odisha 360 securely with your Google account or local demo profile." />
   <title>Sign in | Odisha 360</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,7 +24,7 @@
       <section class="auth-card" aria-labelledby="login-title">
         <p class="auth-eyebrow">Your Odisha journey</p>
         <h1 class="auth-title" id="login-title">Welcome</h1>
-        <p class="auth-description">Sign in securely with Google to continue to your Odisha 360 profile.</p>
+        <p class="auth-description">Sign in securely with Google to continue to your Odisha 360 profile, saved trips, and favourites.</p>
         <button class="google-button" id="login-google-btn" type="button">
           <svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true">
             <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -35,6 +35,24 @@
           <span>Continue with Google</span>
         </button>
         <p class="auth-error" id="login-status" role="alert" hidden></p>
+
+        <button class="demo-toggle-btn" id="toggle-demo-login" type="button" aria-expanded="false" aria-controls="demo-login-section">
+          Sign in with a custom name &amp; email
+        </button>
+
+        <section class="demo-login-section" id="demo-login-section" hidden>
+          <p class="demo-login-hint">Access your saved itineraries and favourites stored in this browser without external cloud sign-in.</p>
+          <form class="demo-login-form" id="demo-login-form">
+            <label for="demo-name">Display name
+              <input id="demo-name" type="text" value="Odisha Explorer" minlength="2" maxlength="80" required />
+            </label>
+            <label for="demo-email">Email
+              <input id="demo-email" type="email" value="explorer@odisha360.local" required />
+            </label>
+            <button class="demo-submit-btn" id="demo-login-btn" type="submit">Sign in to local profile</button>
+          </form>
+        </section>
+
         <p class="auth-note">Your password is entered only on Google. Odisha 360 never asks for or stores your Google password.</p>
       </section>
     </main>

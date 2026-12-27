@@ -5,11 +5,14 @@
   const destinationStat = [...document.querySelectorAll(".stat-item")]
     .find(item => item.querySelector(".stat-label")?.textContent.trim() === "Destinations");
   if (destinationStat) {
-    destinationStat.querySelector(".stat-number").dataset.count = String(places.length);
+    const numEl = destinationStat.querySelector(".stat-number");
+    numEl.dataset.count = String(places.length);
+    if (numEl.textContent === "0") {
+      numEl.textContent = String(places.length);
+    }
     destinationStat.querySelector(".stat-suffix").textContent = "";
   }
   const perPage = 12;
-  const availablePhotos = new Set(["puri", "konark", "bhubaneswar", "chilika", "simlipal"]);
   let page = 1;
   let currentDistrict = "";
   const grid = document.getElementById("destinations-grid");
@@ -43,7 +46,7 @@
       card.dataset.destinationId = place.id;
       card.dataset.category = [place.category, ...(place.tags || [])].join(" ").toLowerCase();
       card.innerHTML = `<div class="dest-card-img-wrap">
-        <img class="dest-card-img" src="${escape(availablePhotos.has(place.id) ? place.image : "assets/images/odisha-placeholder.svg")}" alt="${escape(availablePhotos.has(place.id) ? (place.alt || place.name) : `Generic placeholder; a destination photo for ${place.name} is not yet available`)}" loading="lazy">
+        <img class="dest-card-img" src="${escape(place.image || "assets/images/odisha-placeholder.svg")}" alt="${escape(place.alt || place.name)}" loading="lazy">
         <div class="dest-card-overlay"></div><span class="dest-card-badge">${escape(place.category)}</span>
         <button class="dest-card-fav${saved ? " saved" : ""}" type="button" aria-label="${saved ? "Remove" : "Add"} ${escape(place.name)} ${saved ? "from" : "to"} favourites" aria-pressed="${saved}" data-favourite="${escape(place.id)}"><i data-lucide="heart" aria-hidden="true"></i></button>
       </div><div class="dest-card-body"><div class="dest-card-meta"><span class="dest-card-location"><i data-lucide="map-pin" aria-hidden="true"></i>${escape(place.district)}</span><span class="dest-card-category">${escape(place.category)}</span></div>

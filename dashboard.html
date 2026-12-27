@@ -25,6 +25,7 @@
         <div class="profile-heading">
           <p class="auth-eyebrow">Account</p>
           <h1 class="auth-title" id="profile-title">Your profile</h1>
+          <p class="demo-badge" id="profile-mode-note" hidden></p>
         </div>
         <div class="profile-identity">
           <img class="profile-avatar" id="profile-avatar" alt="" referrerpolicy="no-referrer" hidden />
@@ -36,7 +37,7 @@
         </div>
         <dl class="profile-details">
           <div>
-            <dt>Google account ID</dt>
+            <dt id="profile-id-label">Google account ID</dt>
             <dd id="profile-google-id">Loading…</dd>
           </div>
         </dl>
@@ -60,6 +61,7 @@
       <a href="index.html">Back to home</a>
     </footer>
   </div>
+  <script src="destinations.js"></script>
   <script src="supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js"></script>

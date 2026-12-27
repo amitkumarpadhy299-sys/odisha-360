@@ -1310,7 +1310,7 @@ a.contact-value:hover { color: var(--green-dark); text-decoration: underline; }
    ============================================================ */
 .back-to-top {
   position: fixed;
-  bottom: 32px; right: 32px;
+  bottom: 84px; right: 22px;
   width: 48px; height: 48px;
   background: var(--green-dark);
   color: var(--white);

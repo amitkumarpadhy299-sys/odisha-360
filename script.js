@@ -129,7 +129,18 @@ if (searchWhere && searchSuggestions) {
         searchWhere.value = dest;
         searchSuggestions.classList.remove("show");
         searchWhere.focus();
-        document.getElementById("destination-query").value = dest;
+        const allFilterBtn = document.querySelector('.filter-btn[data-filter="all"]');
+        if (allFilterBtn && !allFilterBtn.classList.contains("active")) {
+          allFilterBtn.click();
+        }
+        const districtSelect = document.getElementById("destination-district");
+        if (districtSelect && districtSelect.value) {
+          districtSelect.value = "";
+          districtSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        const queryInput = document.getElementById("destination-query");
+        queryInput.value = dest;
+        queryInput.dispatchEvent(new Event("input", { bubbles: true }));
         document.getElementById("destinations").scrollIntoView({ behavior: "smooth" });
       });
       searchSuggestions.appendChild(item);
@@ -221,10 +232,8 @@ const destinationFilterButtons = [...document.querySelectorAll(".filter-btn")];
 const destinationSearchInput = document.getElementById("destination-query");
 const destinationCount = document.getElementById("destination-count");
 const destinations = window.ODISHA_DESTINATIONS || [];
-const AVAILABLE_DESTINATION_PHOTOS = new Set(["puri", "konark", "bhubaneswar", "chilika", "simlipal"]);
 function destinationPhoto(destination) {
-  return AVAILABLE_DESTINATION_PHOTOS.has(destination.id)
-    ? destination.image : "assets/images/odisha-placeholder.svg";
+  return destination.image || "assets/images/odisha-placeholder.svg";
 }
 let currentDestinationFilter = "all";
 let favouriteIds = readStoredList("odisha360:favourites");
@@ -292,7 +301,7 @@ function renderDestinations() {
     card.innerHTML = `
       <div class="dest-card-img-wrap">
       <img class="dest-card-img" src="${escapeHTML(destinationPhoto(destination))}"
-          alt="${escapeHTML(AVAILABLE_DESTINATION_PHOTOS.has(destination.id) ? `${destination.name}, ${destination.district} district` : `Generic placeholder; a destination photo for ${destination.name} is not yet available`)}"
+          alt="${escapeHTML(destination.alt || `${destination.name}, ${destination.district} district`)}"
           loading="lazy" />
         <div class="dest-card-overlay"></div>
         <span class="dest-card-badge">${escapeHTML(destination.category)}</span>
@@ -340,7 +349,11 @@ destinationGrid?.addEventListener("click", event => {
       showToast("Could not save favourites in this browser.");
       return;
     }
-    renderDestinations();
+    if (typeof window.renderDestinations === "function") {
+      window.renderDestinations();
+    } else {
+      renderDestinations();
+    }
     syncFavourite(id, favouriteIds.includes(id));
     showToast(`${destination.name} ${favouriteIds.includes(id) ? "added to" : "removed from"} favourites.`);
     return;
@@ -356,9 +369,15 @@ destinationFilterButtons.forEach(button => button.addEventListener("click", () =
     item.classList.toggle("active", selected);
     item.setAttribute("aria-pressed", String(selected));
   });
-  renderDestinations();
+  if (window.renderDestinations === renderDestinations) {
+    renderDestinations();
+  }
 }));
-destinationSearchInput?.addEventListener("input", renderDestinations);
+destinationSearchInput?.addEventListener("input", () => {
+  if (window.renderDestinations === renderDestinations) {
+    renderDestinations();
+  }
+});
 
 async function syncFavourite(destinationId, isSaved) {
   if (!supabaseClient) return;
@@ -393,7 +412,7 @@ function openDestinationDetails(id) {
   const article = document.createElement("article");
   article.className = "modal-article";
   article.innerHTML = `
-    <img class="modal-hero" src="${escapeHTML(destinationPhoto(destination))}" alt="${escapeHTML(AVAILABLE_DESTINATION_PHOTOS.has(destination.id) ? destination.name : `Generic placeholder; a destination photo for ${destination.name} is not yet available`)}" />
+    <img class="modal-hero" src="${escapeHTML(destinationPhoto(destination))}" alt="${escapeHTML(destination.alt || destination.name)}" />
     <p class="section-tag">${escapeHTML(destination.category)} · ${escapeHTML(destination.district)}</p>
     <h2 id="modal-title">${escapeHTML(destination.name)}</h2>
     <p>${escapeHTML(destination.description)}</p>
@@ -421,6 +440,12 @@ modalContent.addEventListener("click", event => {
   if (!addButton) return;
   const destination = destinations.find(item => item.id === addButton.dataset.addToTrip);
   pendingTripDestinationIds.add(destination.id);
+  const preferenceSelect = document.getElementById("trip-preferences");
+  if (preferenceSelect) {
+    [...preferenceSelect.options].forEach(option => {
+      if (option.value === destination.id) option.selected = true;
+    });
+  }
   document.getElementById("trip-start").value ||= destination.district;
   document.getElementById("trip-style").value = ({
     Heritage: "cultural", Spiritual: "spiritual", Beach: "beach",
@@ -949,11 +974,6 @@ function updateAuthButtons(session) {
 }
 
 async function handleUniversalGoogleLogin() {
-  if (!supabaseClient) {
-    showToast("Google sign-in is unavailable because Supabase is not configured.");
-    return;
-  }
-
   if (activeAuthSession) {
     window.location.assign("dashboard.html");
     return;
@@ -966,8 +986,32 @@ authButtons.forEach(button => {
   button.addEventListener("click", handleUniversalGoogleLogin);
 });
 
+if (window.odisha360Auth) {
+  window.odisha360Auth.getSession().then(({ data }) => {
+    updateAuthButtons(data?.session || null);
+  }).catch(() => {});
+}
+
 if (supabaseClient) {
   supabaseClient.auth.onAuthStateChange((_event, session) => {
-    updateAuthButtons(session);
+    if (session) {
+      updateAuthButtons(session);
+    } else if (window.odisha360Auth?.getDemoUser?.()) {
+      updateAuthButtons({ user: window.odisha360Auth.getDemoUser(), isDemo: true });
+    } else {
+      updateAuthButtons(null);
+    }
   });
 }
+
+// Wire footer category shortcut links to activate the matching filters.
+[
+  ["fl-heritage", '.filter-btn[data-filter="heritage"]'],
+  ["fl-beaches", '.filter-btn[data-filter="beach"]'],
+  ["fl-wildlife", '.filter-btn[data-filter="wildlife"]'],
+  ["fl-tribal", '#culture-tabs [data-culture-filter="Tribal Heritage"]']
+].forEach(([linkId, controlSelector]) => {
+  document.getElementById(linkId)?.addEventListener("click", () => {
+    document.querySelector(controlSelector)?.click();
+  });
+});

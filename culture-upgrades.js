@@ -9,7 +9,7 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const icons = { Food: "utensils", Dance: "music-2", Crafts: "palette", Festivals: "party-popper", "Tribal Heritage": "users", Architecture: "landmark" };
   const existing = [...grid.children];
-  const existingCategories = ["Festivals", "Architecture", "Dance", "Crafts", "Festivals", "Food", "Festivals", "Tribal Heritage", "Architecture"];
+  const existingCategories = ["Festivals", "Architecture", "Dance", "Crafts", "Crafts", "Food", "Festivals", "Tribal Heritage", "Architecture"];
   existing.forEach((card, index) => { card.dataset.cultureCategory = existingCategories[index] || "Architecture"; });
 
   const topics = window.ODISHA_CULTURE_ADDITIONS || [];
